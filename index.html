@@ -27,6 +27,59 @@ input,button,textarea,select{font-family:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 #loading p{color:var(--muted);font-size:.9rem;animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* INTRO / LANDING SCREEN */
+#intro-screen{min-height:100vh;display:none;flex-direction:column;position:relative;overflow-x:hidden;background:radial-gradient(circle at 12% 15%,rgba(124,92,255,.32),transparent 46%),radial-gradient(circle at 88% 22%,rgba(0,229,255,.22),transparent 44%),radial-gradient(circle at 50% 90%,rgba(255,46,136,.12),transparent 48%),var(--bg);transition:opacity .45s,transform .45s}
+#intro-screen.active{display:flex;animation:appFadeIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+#intro-screen.fade-out{opacity:0;transform:scale(1.02);pointer-events:none}
+#intro-screen::before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at 50% 30%,#000 25%,transparent 78%)}
+[data-theme="light"] #intro-screen::before{background-image:linear-gradient(rgba(15,16,32,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(15,16,32,.04) 1px,transparent 1px)}
+.intro-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(20px,5vw,64px);background:rgba(7,7,13,.62);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+[data-theme="light"] .intro-nav{background:rgba(245,246,250,.78)}
+.intro-nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.intro-nav-brand .auth-logo-mark{width:38px;height:38px;border-radius:11px;font-size:1.1rem}
+.intro-nav-brand .auth-logo-text{font-size:1.15rem}
+.intro-nav-actions{display:flex;align-items:center;gap:10px}
+.intro-login-btn{padding:10px 20px;border-radius:11px;border:none;cursor:pointer;font-weight:700;font-size:.9rem;background:linear-gradient(115deg,var(--neon),var(--cyan));color:#07070d;box-shadow:0 6px 22px rgba(124,92,255,.35);transition:transform .2s,box-shadow .2s;white-space:nowrap}
+.intro-login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(124,92,255,.5)}
+.intro-test-banner-wrap{position:relative;z-index:19;width:100%;overflow:hidden}
+.intro-test-banner{width:100%;background:linear-gradient(90deg,#b91c1c,#dc2626,#b91c1c);color:#fff;text-align:center;padding:11px 18px;font-size:.9rem;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 18px rgba(220,38,38,.35)}
+.intro-hazard-band{position:relative;width:100%;height:12px;overflow:hidden;background:#0b0b0f}
+.intro-hazard-track{position:absolute;top:0;left:0;height:100%;width:calc(100% + 90.51px);background-image:repeating-linear-gradient(-45deg,#ffd400 0px,#ffd400 16px,#0b0b0f 16px,#0b0b0f 32px);animation:hazardMoveLeft 1.6s linear infinite;will-change:transform}
+@keyframes hazardMoveLeft{0%{transform:translateX(0)}100%{transform:translateX(-45.2548px)}}
+.intro-wrap{position:relative;z-index:1;width:100%;max-width:1120px;margin:0 auto;padding:clamp(48px,8vh,92px) clamp(20px,5vw,40px) 64px;display:flex;flex-direction:column;gap:clamp(48px,7vw,76px)}
+.intro-hero{text-align:center;max-width:780px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:22px;animation:authBoxIn .7s cubic-bezier(.2,.8,.2,1)}
+.intro-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:100px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.35);color:#c7bcff;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+[data-theme="light"] .intro-pill{color:#5a3be0;background:rgba(124,92,255,.1)}
+.intro-pill-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.8s ease-in-out infinite}
+.intro-title{font-size:clamp(2.2rem,6vw,4.1rem);font-weight:900;line-height:1.08;letter-spacing:-.025em;color:var(--text)}
+.intro-title span{background:linear-gradient(115deg,var(--neon),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.intro-desc{font-size:clamp(1rem,2vw,1.18rem);color:var(--muted);max-width:600px;line-height:1.65}
+.intro-ctas{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.intro-btn-primary{padding:15px 30px;border-radius:14px;border:none;cursor:pointer;font-weight:800;font-size:1rem;background:linear-gradient(115deg,var(--neon),var(--cyan));color:#07070d;box-shadow:0 12px 34px rgba(124,92,255,.42);transition:transform .22s,box-shadow .22s;display:inline-flex;align-items:center;gap:10px}
+.intro-btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(124,92,255,.58)}
+.intro-btn-ghost{padding:15px 26px;border-radius:14px;border:1px solid var(--line);cursor:pointer;font-weight:700;font-size:1rem;background:rgba(255,255,255,.04);color:var(--text);transition:border-color .22s,background .22s,transform .22s}
+.intro-btn-ghost:hover{border-color:rgba(124,92,255,.5);background:rgba(124,92,255,.08);transform:translateY(-2px)}
+.intro-highlights{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.intro-stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.22);transition:transform .25s,border-color .25s}
+.intro-stat:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.4)}
+.intro-stat-val{font-family:'Space Mono',monospace;font-size:1.35rem;font-weight:700;background:linear-gradient(115deg,var(--neon),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.intro-stat-lbl{font-size:.82rem;color:var(--muted);font-weight:500}
+.intro-section-head{text-align:center;margin-bottom:26px}
+.intro-section-head h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:900;letter-spacing:-.02em;margin-bottom:8px}
+.intro-section-head p{color:var(--muted);font-size:.96rem;max-width:540px;margin:0 auto}
+.intro-features{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.intro-feature{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;display:flex;gap:16px;align-items:flex-start;transition:transform .25s,border-color .25s,box-shadow .25s}
+.intro-feature:hover{transform:translateY(-4px);border-color:rgba(0,229,255,.35);box-shadow:0 20px 44px rgba(0,0,0,.28)}
+.intro-feature-icon{width:48px;height:48px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(0,229,255,.16));border:1px solid rgba(124,92,255,.3)}
+.intro-feature h3{font-size:1.05rem;font-weight:800;margin-bottom:6px;color:var(--text)}
+.intro-feature p{font-size:.9rem;color:var(--muted);line-height:1.6}
+.intro-cta-box{background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(0,229,255,.12));border:1px solid rgba(124,92,255,.32);border-radius:26px;padding:clamp(32px,5vw,48px) 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:16px}
+.intro-cta-box h2{font-size:clamp(1.45rem,3vw,2rem);font-weight:900}
+.intro-cta-box p{color:var(--muted);max-width:520px;font-size:.96rem}
+.intro-footer{margin-top:auto;position:relative;z-index:1;text-align:center;padding:24px 20px 32px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+.auth-back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--muted);font-size:.84rem;font-weight:600;cursor:pointer;margin-bottom:18px;padding:4px 0;transition:color .2s,transform .2s}
+.auth-back-btn:hover{color:var(--text);transform:translateX(-2px)}
 #auth-screen{min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden;background:radial-gradient(circle at 15% 20%,rgba(124,92,255,.35),transparent 50%),radial-gradient(circle at 85% 80%,rgba(0,229,255,.28),transparent 50%),var(--bg);transition:opacity .5s,transform .5s}
 #auth-screen.active{display:flex}
 #auth-screen.fade-out{opacity:0;transform:scale(1.05);pointer-events:none}
@@ -530,6 +583,13 @@ input,button,textarea,select{font-family:inherit;color:inherit}
   .terms-actions .btn{width:100%}
   .admin-tabs{gap:4px}
   .admin-tab{padding:9px 12px;font-size:.78rem}
+  .intro-highlights{grid-template-columns:repeat(2,1fr)}
+  .intro-features{grid-template-columns:1fr}
+  .intro-nav{padding:14px 16px}
+  .intro-nav-brand .auth-logo-text{font-size:1rem}
+  .intro-login-btn{padding:9px 14px;font-size:.82rem}
+  .intro-ctas{flex-direction:column;width:100%}
+  .intro-btn-primary,.intro-btn-ghost{width:100%;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -546,9 +606,105 @@ input,button,textarea,select{font-family:inherit;color:inherit}
   <div class="notif-list" id="notifList"></div>
 </div>
 
+<!-- INTRO / LANDING -->
+<div id="intro-screen">
+  <header class="intro-nav">
+    <div class="intro-nav-brand">
+      <div class="auth-logo-mark">N</div>
+      <div class="auth-logo-text">NOAMA GAMES</div>
+    </div>
+    <div class="intro-nav-actions">
+      <button class="theme-toggle" id="introThemeToggle" title="Tema Degistir">🌙</button>
+      <button class="intro-login-btn" data-open-auth>Giris Yap</button>
+    </div>
+  </header>
+
+  <div class="intro-test-banner-wrap" role="alert">
+    <div class="intro-test-banner">⚠️ Bu site şuanda yeni özellikleri test ediyor, bütün özelliklerin çalışmasını beklemeyin.</div>
+    <div class="intro-hazard-band" aria-hidden="true"><div class="intro-hazard-track"></div></div>
+  </div>
+
+  <div class="intro-wrap">
+    <section class="intro-hero">
+      <div class="intro-pill"><span class="intro-pill-dot"></span> Bagimsiz Oyun Platformu</div>
+      <h1 class="intro-title">Bagimsiz Oyunlari <span>Kesfet, Oyna</span> ve Paylas.</h1>
+      <p class="intro-desc">Noama Games; bagimsiz gelistiricilerin oyunlarini ucretsiz yayinladigi, oyuncularin yeni deneyimler kesfedip yorum yaptigi, turnuvalara katildigi modern bir oyun toplulugudur.</p>
+      <div class="intro-ctas">
+        <button class="intro-btn-primary" data-open-auth>Hemen Basla — Giris Yap →</button>
+        <button class="intro-btn-ghost" id="introScrollFeatures">Ozellikleri Kesfet</button>
+      </div>
+    </section>
+
+    <section class="intro-highlights">
+      <div class="intro-stat">
+        <div class="intro-stat-val">%100</div>
+        <div class="intro-stat-lbl">Ucretsiz Platform Erisimi</div>
+      </div>
+      <div class="intro-stat">
+        <div class="intro-stat-val">TURNUVA</div>
+        <div class="intro-stat-lbl">Anlik Liderlik &amp; Siralama</div>
+      </div>
+      <div class="intro-stat">
+        <div class="intro-stat-val">TOPLULUK</div>
+        <div class="intro-stat-lbl">Gonderi Akisi &amp; Yorumlar</div>
+      </div>
+      <div class="intro-stat">
+        <div class="intro-stat-val">DEV HUB</div>
+        <div class="intro-stat-lbl">Kendi Oyununu Yayinla</div>
+      </div>
+    </section>
+
+    <section id="intro-features">
+      <div class="intro-section-head">
+        <h2>Platformda Neler Var?</h2>
+        <p>Hem oyuncular hem de bagimsiz oyun gelistiricileri icin tek bir yerde toplanmis ozellikler.</p>
+      </div>
+      <div class="intro-features">
+        <div class="intro-feature">
+          <div class="intro-feature-icon">🎮</div>
+          <div>
+            <h3>Oyun Kesfet &amp; Kutuphane</h3>
+            <p>Kategoriye gore filtrele, oyunlari istek listene ekle, kendi kutuphaneni olustur ve son oynadiklarina hizlica don.</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <div class="intro-feature-icon">🏆</div>
+          <div>
+            <h3>Turnuvalar &amp; Basarimlar</h3>
+            <p>Duzenlenen turnuvalara katil, skorunu gonder, siralamada yuksel ve platform ici basarim rozetlerini topla.</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <div class="intro-feature-icon">💬</div>
+          <div>
+            <h3>Topluluk &amp; Incelemeler</h3>
+            <p>Oyunlara puan ver, detayli yorumlar yaz, gelistiricileri takip et ve topluluk akisinda gonderiler paylas.</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <div class="intro-feature-icon">🚀</div>
+          <div>
+            <h3>Gelistirici Basvurusu</h3>
+            <p>Kendi bagimsiz oyununu gelistiriyorsan platformdan gelistirici basvurusu yap ve oyununu oyuncularla bulustur.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro-cta-box">
+      <h2>Hazir misin?</h2>
+      <p>Google hesabinla saniyeler icinde giris yap, oyunlari kesfetmeye ve topluluga katilmaya basla.</p>
+      <button class="intro-btn-primary" data-open-auth>Platforma Katil →</button>
+    </section>
+  </div>
+
+  <footer class="intro-footer">© 2026 Noama Games — Bagimsiz Oyun Platformu</footer>
+</div>
+
 <!-- AUTH -->
 <div id="auth-screen">
   <div class="auth-box">
+    <button type="button" class="auth-back-btn" id="backToIntroBtn">← Tanitima Don</button>
     <div class="auth-logo">
       <div class="auth-logo-mark">N</div>
       <div class="auth-logo-text">NOAMA GAMES</div>
@@ -1180,14 +1336,48 @@ const myPhoto = () => currentUser?.photoURL || '';
 const savedTheme = localStorage.getItem('noama_theme') || 'dark';
 if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
 const themeToggle = $('themeToggle');
-const updateThemeIcon = () => { themeToggle.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀️' : '🌙'; };
+const introThemeToggle = $('introThemeToggle');
+const updateThemeIcon = () => {
+  const icon = document.documentElement.getAttribute('data-theme') === 'light' ? '☀️' : '🌙';
+  themeToggle.textContent = icon;
+  if (introThemeToggle) introThemeToggle.textContent = icon;
+};
 updateThemeIcon();
-themeToggle.addEventListener('click', () => {
+const toggleTheme = () => {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   if (isLight){ document.documentElement.removeAttribute('data-theme'); localStorage.setItem('noama_theme', 'dark'); }
   else { document.documentElement.setAttribute('data-theme', 'light'); localStorage.setItem('noama_theme', 'light'); }
   updateThemeIcon();
-});
+};
+themeToggle.addEventListener('click', toggleTheme);
+if (introThemeToggle) introThemeToggle.addEventListener('click', toggleTheme);
+// INTRO <-> AUTH TRANSITIONS
+const openAuthFromIntro = () => {
+  const intro = $('intro-screen');
+  if (!intro) return;
+  intro.classList.add('fade-out');
+  setTimeout(() => {
+    intro.classList.remove('active', 'fade-out');
+    $('auth-screen').classList.remove('fade-out');
+    $('auth-screen').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, 320);
+};
+document.querySelectorAll('[data-open-auth]').forEach(btn => btn.addEventListener('click', openAuthFromIntro));
+if ($('introScrollFeatures')) {
+  $('introScrollFeatures').addEventListener('click', () => {
+    $('intro-features')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+if ($('backToIntroBtn')) {
+  $('backToIntroBtn').addEventListener('click', () => {
+    $('auth-screen').classList.remove('active', 'fade-out');
+    $('intro-screen').classList.remove('fade-out');
+    $('intro-screen').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+}
+
 
 // GOOGLE ANALYTICS
 (function(){
@@ -1227,6 +1417,7 @@ $('termsReject').addEventListener('click', () => {
   if (confirm('Kullanim sartlarini kabul etmediginiz icin platforma giris yapamiyorsunuz. Cikis yapmak istiyor musunuz?')) {
     signOut(auth);
     $('terms-screen').classList.remove('active');
+    $('intro-screen').classList.remove('active', 'fade-out');
     $('auth-screen').classList.add('active');
   }
 });
@@ -1259,6 +1450,7 @@ function showLoginSuccess(){
 onAuthStateChanged(auth, async (user) => {
   $('loading').classList.add('hide');
   if (user){
+    $('intro-screen').classList.remove('active', 'fade-out');
     const userRef = doc(db, 'users', user.uid);
     let userData = null;
     
@@ -1300,10 +1492,11 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = null; currentUserDoc = null; pendingUser = null;
     Object.values(unsubs).forEach(fn => fn && fn());
     subsStarted = false;
-    $('auth-screen').classList.remove('fade-out');
-    $('auth-screen').classList.add('active');
+    $('auth-screen').classList.remove('active', 'fade-out');
     $('app-screen').classList.remove('active');
     $('terms-screen').classList.remove('active');
+    $('intro-screen').classList.remove('fade-out');
+    $('intro-screen').classList.add('active');
   }
 });
 
@@ -2949,7 +3142,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){
 setTimeout(() => {
   if (!$('loading').classList.contains('hide') && !$('app-screen').classList.contains('active')){
     $('loading').classList.add('hide');
-    $('auth-screen').classList.add('active');
+    $('intro-screen').classList.add('active');
   }
 }, 8000);
 </script>
