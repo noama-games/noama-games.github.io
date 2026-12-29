@@ -592,6 +592,12 @@ input,button,textarea,select{font-family:inherit;color:inherit}
   .intro-btn-primary,.intro-btn-ghost{width:100%;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.dev-banner{height:76px;margin:-20px -20px 14px -20px;border-radius:16px 16px 0 0;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.dev-tagline{font-size:.78rem;color:var(--cyan);font-weight:600;margin:-2px 0 6px}
+.dev-team{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.dev-team-member{font-size:.7rem;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.game-downloads{font-size:.74rem;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:4px}
+.dev-customize-title{grid-column:1/-1;font-size:.82rem;font-weight:700;color:var(--cyan);margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1248,6 +1254,12 @@ input,button,textarea,select{font-family:inherit;color:inherit}
       <div class="form-field"><label>YouTube</label><input type="url" id="editYoutube"></div>
       <div class="form-field"><label>Instagram</label><input type="text" id="editInsta" placeholder="@kullanici"></div>
       <div class="form-field"><label>Discord</label><input type="text" id="editDiscord"></div>
+      <div class="dev-customize-title">🎨 Geliştirici Sayfası Özelleştirme</div>
+      <div class="form-field full"><label>Slogan / Kısa Başlık</label><input type="text" id="editTagline" maxlength="80" placeholder="Örn: Bağımsız Yarış & Drift Stüdyosu"></div>
+      <div class="form-field full"><label>Ekip Üyeleri (virgülle ayırın)</label><input type="text" id="editTeam" placeholder="Ali, Ayşe, Can"></div>
+      <div class="form-field"><label>Banner Rengi 1</label><input type="color" id="editBannerFrom" value="#7c5cff"></div>
+      <div class="form-field"><label>Banner Rengi 2</label><input type="color" id="editBannerTo" value="#00e5ff"></div>
+      <div class="form-field full"><label>Özel Banner Görsel URL (isteğe bağlı)</label><input type="url" id="editBannerUrl" placeholder="https://..."></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-cancel" id="editProfileCancel">Iptal</button>
@@ -1298,7 +1310,7 @@ input,button,textarea,select{font-family:inherit;color:inherit}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAxdt8cc-ApERlahlGtPqsUE5jM3OQBTh4",
@@ -1974,6 +1986,7 @@ function renderGames(){
           </div>
           <div class="game-price">${priceText(g)}</div>
           ${rating > 0 ? `<div class="game-rating"><span class="stars-mini">${starString(rating)}</span> ${rating.toFixed(1)}</div>` : ''}
+          <div class="game-downloads">⬇️ ${(g.downloads || 0).toLocaleString('tr-TR')} indirme</div>
         </div>
       </article>
     `;
@@ -2068,6 +2081,7 @@ function openGameDetail(id){
               </div>
             ` : `<div class="info-row"><div class="info-label">Gelistirici</div><div class="info-value">${escapeHtml(g.developer || 'Noama Games')}</div></div>`}
             <div class="info-row"><div class="info-label">Cikis Yili</div><div class="info-value">${g.releaseYear || '-'}</div></div>
+            <div class="info-row"><div class="info-label">Indirme Sayisi</div><div class="info-value">⬇️ ${(g.downloads || 0).toLocaleString('tr-TR')}</div></div>
             ${g.releaseDate ? `<div class="info-row"><div class="info-label">Planlanan Cikis</div><div class="info-value">${g.releaseDate}</div></div>` : ''}
             ${progressHtml}
             ${rating > 0 ? `<div class="info-row"><div class="info-label">Puan</div><div class="info-value" style="color:#ffb020">${starString(rating)} ${rating.toFixed(1)}</div></div>` : ''}
@@ -2100,7 +2114,10 @@ function openGameDetail(id){
 
   $('detailWishBtn')?.addEventListener('click', () => toggleWishlist(g.id));
   $('libBtn')?.addEventListener('click', () => toggleLibrary(g.id));
-  $('downloadBtn')?.addEventListener('click', () => { setTimeout(() => addToLibrarySilent(g.id), 500); });
+  $('downloadBtn')?.addEventListener('click', () => {
+    updateDoc(doc(db, 'games', g.id), { downloads: increment(1) }).catch(() => {});
+    setTimeout(() => addToLibrarySilent(g.id), 500);
+  });
   $('followOwnerBtn')?.addEventListener('click', () => toggleFollow(g.ownerId));
 
   let selectedStar = 0;
@@ -2282,8 +2299,13 @@ function renderDevelopers(){
     const s = devScore(u);
     const following = isFollowing(u.uid);
     const isMe = currentUser && u.uid === currentUser.uid;
+    const totalDownloads = games.filter(g => g.ownerId === u.uid).reduce((acc, g) => acc + (g.downloads || 0), 0);
+    const safeBanner = u.bannerUrl && /^https?:\/\//i.test(u.bannerUrl) ? `url('${escapeHtml(u.bannerUrl)}') center/cover,` : '';
+    const bannerStyle = `background:${safeBanner}linear-gradient(135deg,${escapeHtml(u.bannerFrom || '#7c5cff')},${escapeHtml(u.bannerTo || '#00e5ff')})`;
+    const teamList = Array.isArray(u.team) ? u.team : (typeof u.team === 'string' && u.team.trim() ? u.team.split(',').map(x => x.trim()).filter(Boolean) : []);
     return `
       <div class="dev-card ${u.isStaff ? 'staff' : ''}">
+        <div class="dev-banner" style="${bannerStyle}"></div>
         <div class="dev-card-head">
           <div class="dev-card-avatar">${u.photoURL ? `<img src="${u.photoURL}">` : (u.username || '?')[0].toUpperCase()}</div>
           <div style="flex:1;min-width:0">
@@ -2291,10 +2313,13 @@ function renderDevelopers(){
             <div class="dev-card-username">@${(u.username || '').toLowerCase().replace(/\s/g, '')}</div>
           </div>
         </div>
+        ${u.tagline ? `<div class="dev-tagline">${escapeHtml(u.tagline)}</div>` : ''}
         ${u.bio ? `<p style="font-size:.82rem;color:var(--muted);margin-bottom:8px">${escapeHtml(u.bio)}</p>` : ''}
+        ${teamList.length ? `<div class="dev-team">${teamList.map(m => `<span class="dev-team-member">👤 ${escapeHtml(m)}</span>`).join('')}</div>` : ''}
         ${u.tags?.length ? `<div class="dev-tags">${u.tags.map(t => `<span class="dev-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
         <div class="dev-stats">
           <div class="dev-stat"><span class="dev-stat-num">${s.gcount}</span><span class="dev-stat-label">Oyun</span></div>
+          <div class="dev-stat"><span class="dev-stat-num">${totalDownloads.toLocaleString('tr-TR')}</span><span class="dev-stat-label">İndirme</span></div>
           <div class="dev-stat"><span class="dev-stat-num">${s.avg.toFixed(1)}</span><span class="dev-stat-label">Puan</span></div>
           <div class="dev-stat"><span class="dev-stat-num">${s.score.toFixed(0)}</span><span class="dev-stat-label">Skor</span></div>
         </div>
@@ -2788,6 +2813,11 @@ $('openProfileEdit').addEventListener('click', () => {
   $('editYoutube').value = currentUserDoc.youtube || '';
   $('editInsta').value = currentUserDoc.insta || '';
   $('editDiscord').value = currentUserDoc.discord || '';
+  $('editTagline').value = currentUserDoc.tagline || '';
+  $('editTeam').value = Array.isArray(currentUserDoc.team) ? currentUserDoc.team.join(', ') : (currentUserDoc.team || '');
+  $('editBannerFrom').value = currentUserDoc.bannerFrom || '#7c5cff';
+  $('editBannerTo').value = currentUserDoc.bannerTo || '#00e5ff';
+  $('editBannerUrl').value = currentUserDoc.bannerUrl || '';
   $('editProfileModal').classList.add('active');
 });
 $('editProfileCancel').addEventListener('click', () => $('editProfileModal').classList.remove('active'));
@@ -2797,7 +2827,12 @@ $('editProfileSave').addEventListener('click', async () => {
   await updateDoc(doc(db, 'users', currentUser.uid), {
     username, bio: $('editBio').value.trim(), website: $('editWebsite').value.trim(),
     twitter: $('editTwitter').value.trim(), youtube: $('editYoutube').value.trim(),
-    insta: $('editInsta').value.trim(), discord: $('editDiscord').value.trim()
+    insta: $('editInsta').value.trim(), discord: $('editDiscord').value.trim(),
+    tagline: $('editTagline').value.trim(),
+    team: $('editTeam').value.split(',').map(x => x.trim()).filter(Boolean),
+    bannerFrom: $('editBannerFrom').value,
+    bannerTo: $('editBannerTo').value,
+    bannerUrl: $('editBannerUrl').value.trim()
   });
   $('editProfileModal').classList.remove('active');
   alert('Profil guncellendi! ✅');
@@ -2979,6 +3014,7 @@ function renderWishlist(){
           <div class="game-tags"><span class="mini-tag ${g.status}">${statusText(g.status)}</span></div>
           <div class="game-price">${priceText(g)}</div>
           ${rating > 0 ? `<div class="game-rating"><span class="stars-mini">${starString(rating)}</span> ${rating.toFixed(1)}</div>` : ''}
+          <div class="game-downloads">⬇️ ${(g.downloads || 0).toLocaleString('tr-TR')} indirme</div>
         </div>
       </article>`;
   }).join('');
