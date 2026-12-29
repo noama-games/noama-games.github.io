@@ -864,6 +864,7 @@ input,button,textarea,select{font-family:inherit;color:inherit}
       <div class="nav-label" id="devLabel" style="display:none">Gelistirici</div>
       <button class="nav-item" data-view="admin-add" id="devAddNav" style="display:none"><span class="icon">➕</span><span>Oyun Yukle</span><span class="badge dev">DEV</span></button>
       
+      <button class="nav-item" data-view="worklog" id="worklogNav" style="display:none"><span class="icon">📓</span><span>Calisan Gunlugu</span><span class="badge dev">NOAMA</span></button>
       <div class="nav-label" id="adminLabel" style="display:none">Yonetim</div>
       <button class="nav-item" data-view="admin" id="adminNav" style="display:none"><span class="icon">⚙️</span><span>Admin Panel</span><span class="badge admin">ADMIN</span></button>
     </nav>
@@ -1075,6 +1076,7 @@ input,button,textarea,select{font-family:inherit;color:inherit}
         <button class="admin-tab" data-atab="users">👥 Kullanicilar</button>
         <button class="admin-tab" data-atab="applications">📨 Basvurular <span class="badge red" id="appsCount" style="display:none">0</span></button>
         <button class="admin-tab" data-atab="reports">🚨 Raporlar <span class="badge red" id="reportsCount" style="display:none">0</span></button>
+        <button class="admin-tab" data-atab="worklogs">📓 Gunlukler <span class="badge red" id="worklogsCount" style="display:none">0</span></button>
       </div>
 
       <!-- Dashboard Tab -->
@@ -1175,6 +1177,85 @@ input,button,textarea,select{font-family:inherit;color:inherit}
             </table>
           </div>
         </div>
+      </div>
+
+      <!-- Work Logs Tab -->
+      <div class="admin-tab-content" id="atab-worklogs">
+        <div class="admin-panel">
+          <h2>📓 Calisan Gunlukleri</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <select id="wlFilterType" style="padding:8px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:.82rem">
+              <option value="all">Tum Yazi Turleri</option>
+              <option value="Gunluk">Gunluk</option>
+              <option value="Guncelleme">Guncelleme</option>
+              <option value="Hata Cozumu">Hata Cozumu</option>
+              <option value="Tasarim">Tasarim</option>
+              <option value="Test">Test</option>
+              <option value="Toplanti">Toplanti</option>
+              <option value="Diger">Diger</option>
+            </select>
+            <select id="wlFilterCategory" style="padding:8px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:.82rem">
+              <option value="all">Tum Yapilan Turler</option>
+              <option value="Oyun Gelistirme">Oyun Gelistirme</option>
+              <option value="Web / Site">Web / Site</option>
+              <option value="Grafik / UI">Grafik / UI</option>
+              <option value="Ses / Muzik">Ses / Muzik</option>
+              <option value="Topluluk">Topluluk</option>
+              <option value="Yonetim">Yonetim</option>
+              <option value="Diger">Diger</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Calisan</th><th>Yazi Turu</th><th>Yapilan Tur</th><th>Baslik & Aciklama</th><th>Tarih</th><th style="text-align:right">Islem</th></tr></thead>
+              <tbody id="worklogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAFF WORKLOG VIEW -->
+    <section class="view" id="view-worklog">
+      <div class="page-head">
+        <h1>📓 Calisan Gunlugu</h1>
+        <p>Bugun neler yaptigini kaydet; kaydin Firestore'a kaydedilir ve admine bildirim olarak gider.</p>
+      </div>
+      <div class="admin-panel" style="margin-bottom:20px">
+        <h2 style="margin-bottom:14px">Yeni Gunluk Kaydi</h2>
+        <div class="form-grid">
+          <div class="form-field"><label>Yazi Turu</label>
+            <select id="wlType">
+              <option value="Gunluk">Gunluk</option>
+              <option value="Guncelleme">Guncelleme</option>
+              <option value="Hata Cozumu">Hata Cozumu</option>
+              <option value="Tasarim">Tasarim</option>
+              <option value="Test">Test</option>
+              <option value="Toplanti">Toplanti</option>
+              <option value="Diger">Diger</option>
+            </select>
+          </div>
+          <div class="form-field"><label>Yapilan Tur</label>
+            <select id="wlCategory">
+              <option value="Oyun Gelistirme">Oyun Gelistirme</option>
+              <option value="Web / Site">Web / Site</option>
+              <option value="Grafik / UI">Grafik / UI</option>
+              <option value="Ses / Muzik">Ses / Muzik</option>
+              <option value="Topluluk">Topluluk</option>
+              <option value="Yonetim">Yonetim</option>
+              <option value="Diger">Diger</option>
+            </select>
+          </div>
+          <div class="form-field full"><label>Baslik (Ne yaptin?)</label><input type="text" id="wlTitle" maxlength="120" placeholder="Orn: Bikerman 2. seviye fizik hatasi duzeltildi"></div>
+          <div class="form-field full"><label>Aciklama</label><textarea id="wlDesc" rows="4" maxlength="1500" placeholder="Yaptigin isin detaylarini yaz..."></textarea></div>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end">
+          <button class="btn btn-save" id="wlSubmitBtn">📨 Kaydet ve Admine Gonder</button>
+        </div>
+      </div>
+      <div class="admin-panel">
+        <h2 style="margin-bottom:12px">Kayitlarim</h2>
+        <div id="myWorkLogsList"></div>
       </div>
     </section>
 
@@ -1330,7 +1411,7 @@ const ADMIN_EMAIL = 'cemilprooyuncu@gmail.com';
 let currentUser = null, currentUserDoc = null;
 let games = [], announcements = [], reviews = [], posts = [], users = [], wishlists = [];
 let notifications = [], reports = [], follows = [], library = [];
-let tournaments = [], tournamentEntries = [], devApplications = [];
+let tournaments = [], tournamentEntries = [], devApplications = [], workLogs = [];
 let wishlistIds = [], libraryIds = [], myFollowing = [];
 let currentDevFilter = 'all', currentFilter = 'all', currentSearch = '';
 let currentTournamentFilter = 'all';
@@ -1528,7 +1609,7 @@ async function enterApp(user){
     subscribeGames(); subscribeAnnouncements(); subscribeReviews(); subscribePosts();
     subscribeUsers(); subscribeWishlist(); subscribeNotifications(); subscribeLibrary();
     subscribeFollows(); subscribeReports(); subscribeTournaments();
-    subscribeTournamentEntries(); subscribeDevApplications();
+    subscribeTournamentEntries(); subscribeDevApplications(); subscribeWorkLogs();
   }
 }
 
@@ -1548,6 +1629,8 @@ function updateUserUI(){
   $('devApplyNav').style.display = isDeveloper() ? 'none' : 'flex';
   $('adminNav').style.display = isAdmin() ? 'flex' : 'none';
   $('adminLabel').style.display = isAdmin() ? 'block' : 'none';
+  $('worklogNav').style.display = isStaff() ? 'flex' : 'none';
+  if ($('view-worklog').classList.contains('active')) renderMyWorkLogs();
   if ($('view-dev-apply').classList.contains('active')) renderDevApplyPanel();
   if ($('view-admin').classList.contains('active')) renderAdminCurrentTab();
 }
@@ -2590,6 +2673,7 @@ function renderAdminCurrentTab(){
   if (atab === 'users') renderDevManager();
   if (atab === 'applications') renderApplications();
   if (atab === 'reports') renderReports();
+  if (atab === 'worklogs') renderAdminWorkLogs();
 }
 
 function renderAdminGames(){
@@ -2741,6 +2825,93 @@ function renderApplications(){
     });
   });
 }
+
+function subscribeWorkLogs(){
+  if (unsubs.workLogs) unsubs.workLogs();
+  unsubs.workLogs = onSnapshot(collection(db, 'workLogs'), (snap) => {
+    workLogs = []; snap.forEach(d => workLogs.push({ id: d.id, ...d.data() }));
+    workLogs.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const badge = $('worklogsCount');
+    if (badge){ if (workLogs.length > 0){ badge.style.display = 'inline-block'; badge.textContent = workLogs.length; } else badge.style.display = 'none'; }
+    if ($('view-worklog').classList.contains('active')) renderMyWorkLogs();
+    if ($('view-admin').classList.contains('active')) renderAdminCurrentTab();
+  });
+}
+function renderMyWorkLogs(){
+  const el = $('myWorkLogsList');
+  if (!el || !currentUser) return;
+  const mine = workLogs.filter(w => w.userId === currentUser.uid);
+  if (!mine.length){ el.innerHTML = '<div class="profile-empty">Henuz gunluk kaydin yok.</div>'; return; }
+  el.innerHTML = mine.map(w => `
+    <div class="review-card" style="margin-bottom:10px">
+      <div class="review-card-head">
+        <span class="review-author">${escapeHtml(w.title || '-')}</span>
+        <span class="mini-tag">${escapeHtml(w.entryType || 'Gunluk')}</span>
+        <span class="mini-tag staff">${escapeHtml(w.category || 'Diger')}</span>
+        <span class="review-date">${timeAgo(w.createdAt)}</span>
+      </div>
+      <p class="review-text" style="white-space:pre-wrap">${escapeHtml(w.description || '')}</p>
+    </div>
+  `).join('');
+}
+function renderAdminWorkLogs(){
+  if (!isAdmin()) return;
+  const tbody = $('worklogsBody');
+  if (!tbody) return;
+  const fType = $('wlFilterType')?.value || 'all';
+  const fCat = $('wlFilterCategory')?.value || 'all';
+  let list = [...workLogs];
+  if (fType !== 'all') list = list.filter(w => w.entryType === fType);
+  if (fCat !== 'all') list = list.filter(w => w.category === fCat);
+  if (!list.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Gunluk kaydi yok</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(w => `
+    <tr>
+      <td><strong>${escapeHtml(w.username || 'Anonim')}</strong><br><span style="font-size:.72rem;color:var(--muted)">${escapeHtml(w.email || '')}</span></td>
+      <td><span class="mini-tag">${escapeHtml(w.entryType || 'Gunluk')}</span></td>
+      <td><span class="mini-tag staff">${escapeHtml(w.category || 'Diger')}</span></td>
+      <td style="max-width:300px"><strong>${escapeHtml(w.title || '-')}</strong><div style="font-size:.8rem;color:var(--muted);white-space:pre-wrap;margin-top:3px">${escapeHtml(w.description || '')}</div></td>
+      <td style="font-size:.75rem;color:var(--muted)">${timeAgo(w.createdAt)}</td>
+      <td style="text-align:right"><button class="mini-btn danger" data-wl-del="${w.id}">Sil</button></td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('[data-wl-del]').forEach(btn => btn.addEventListener('click', async () => {
+    if (!confirm('Bu gunluk kaydi silinsin mi?')) return;
+    await deleteDoc(doc(db, 'workLogs', btn.dataset.wlDel));
+  }));
+}
+$('wlFilterType')?.addEventListener('change', renderAdminWorkLogs);
+$('wlFilterCategory')?.addEventListener('change', renderAdminWorkLogs);
+$('wlSubmitBtn')?.addEventListener('click', async () => {
+  if (!currentUser || !isStaff()) return alert('Bu alan sadece Noama calisanlari icindir.');
+  const entryType = $('wlType').value;
+  const category = $('wlCategory').value;
+  const title = $('wlTitle').value.trim();
+  const description = $('wlDesc').value.trim();
+  if (!title) return alert('Lutfen baslik gir.');
+  if (!description) return alert('Lutfen aciklama gir.');
+  await addDoc(collection(db, 'workLogs'), {
+    userId: currentUser.uid,
+    username: myUsername(),
+    email: currentUser.email || '',
+    entryType,
+    category,
+    title,
+    description,
+    createdAt: new Date().toISOString()
+  });
+  const admins = users.filter(u => u.role === 'admin' || u.email === ADMIN_EMAIL);
+  for (const adm of admins){
+    if (adm.uid && adm.uid !== currentUser.uid){
+      await createNotification(adm.uid, 'worklog', `${myUsername()} [${entryType} · ${category}]: ${title}`, 'admin');
+    }
+  }
+  $('wlTitle').value = '';
+  $('wlDesc').value = '';
+  alert('Gunluk kaydedildi ve admine gonderildi! ✅');
+});
 
 function renderReports(){
   if (!isAdmin()) return;
